@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartola da Quinta</title>
+<link rel="icon" href="logo.jpg">
+<meta name="claude:search" content="Versão pública, só para consulta, do ranking estilo Cartola da Turma das Quinta, turma de futebol de campo de Nova Descoberta, Tijucas SC. Mostra a classificação por pontos, o histórico das partidas Laranja contra Verde com os scouts, estatísticas e o elenco. Visual de gramado listrado com escudo da turma.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vestiário animado, mas organizado como uma súmula
+   IDEA: a súmula do árbitro + o placar do campo
+   PICTURE: gramado listrado com escudo e pódio; a tabela é o objeto principal
+   COLOUR and TYPE: verde gramado, laranja do escudo, giz branco; Barlow Condensed + Barlow
+   LAYOUT: cabeçalho-gramado, abas, conteúdo em uma coluna até 1100px */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f1,#0e1511);--card:light-dark(#fff,#16211a);--ink:light-dark(#122017,#e8efe9);--mut:light-dark(#5b6b60,#93a398);--line:light-dark(#dde4dc,#26332b);--g1:#1d6b3a;--g2:#237a43;--chalk:#f7faf5;--yel:#f2c230;--red:#d6332a;--acc:light-dark(#1d6b3a,#5fcf86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.scroll{overflow-x:auto}
+.ca,.cv{display:inline-block;width:10px;height:14px;border-radius:2px;vertical-align:-2px}.ca{background:var(--yel)}.cv{background:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.pitch{background:repeating-linear-gradient(90deg,var(--g1) 0 80px,var(--g2) 80px 160px);color:var(--chalk);position:relative;overflow:hidden;border-bottom:6px solid #e2701f;box-shadow:inset 0 -6px 0 #fff}
+.brand{display:flex;gap:18px;align-items:center}
+.brand img{width:clamp(84px,14vw,128px);height:auto;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #e2701f,0 8px 0 4px rgba(0,0,0,.2);flex:none}
+.brand .club{font-weight:600;color:#ffd2ad;margin:6px 0 0;font-size:15px}
+.pitch::before{content:"";position:absolute;inset:18px max(4vw,16px);border:2px solid rgba(255,255,255,.35);border-radius:4px;pointer-events:none}
+.pitch::after{content:"";position:absolute;width:180px;height:180px;border:2px solid rgba(255,255,255,.35);border-radius:50%;right:12%;top:50%;transform:translateY(-50%);pointer-events:none}
+.hero{position:relative;padding:44px 0 36px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:end}
+.hero h1{font-size:clamp(38px,6vw,56px);text-wrap:balance}
+.hero p{margin:8px 0 0;opacity:.85}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.pd{background:rgba(255,255,255,.95);color:#122017;border-radius:12px;padding:12px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.pd .rk{font-family:"Barlow Condensed";font-size:14px;color:#5b6b60}
+.pd .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd .num{font-size:34px;color:var(--g1)}
+.pd.p1{padding-block:22px;outline:3px solid #e2701f}.pd.p1 .num{font-size:44px}
+nav{position:relative;display:flex;gap:6px;flex-wrap:wrap;padding-bottom:16px}
+nav a{color:var(--chalk);text-decoration:none;padding:10px 16px;border-radius:999px;font-weight:600;background:rgba(0,0,0,.18)}
+nav a.on{background:#e2701f;color:#fff}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.pitch::after{display:none}}
+</style>
+<header class="pitch">
+  <div class="wrap">
+    <div class="hero">
+      <div class="brand"><img src="logo.jpg" alt="Escudo da Turma das Quinta" width="128" height="128"><div><h1>Cartola da Quinta</h1><p class="club">Turma das Quinta · Nova Descoberta, Tijucas SC</p><p id="sub"></p></div></div>
+      <div class="podium" id="podium"></div>
+    </div>
+    <nav id="nav">
+      <a href="#ranking">Ranking</a><a href="#partidas">Partidas</a><a href="#estatisticas">Estatísticas</a><a href="#jogadores">Jogadores</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding:28px 0 64px}
+.view{display:none}.view.on{display:block}
+h2{font-size:32px;margin-bottom:6px}
+.lead{color:var(--mut);margin:0 0 18px}
+.upd{font-size:13px;color:var(--mut);margin:-8px 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600}
+th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal}
+td.pts{font-family:"Barlow Condensed";font-size:22px;font-weight:700;color:var(--acc)}
+tr.pl{cursor:pointer}tr.pl:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.tag{font-size:13px;color:var(--mut)}
+.hist td{background:var(--bg);font-size:14px;text-align:left;white-space:normal}
+.msg{padding:28px;text-align:center;color:var(--mut)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font-size:14px;color:var(--mut)}
+.rules span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+</style>
+<main class="wrap">
+  <p class="upd" id="upd"></p>
+  <section class="view" id="v-ranking">
+    <h2>Classificação</h2>
+    <p class="lead">Toque em um jogador para ver a pontuação partida a partida.</p>
+    <div class="scroll card" style="padding:0"><table id="tRank"><thead><tr><th>#</th><th>Jogador</th><th>J</th><th>V</th><th>Gols</th><th>Assist.</th><th><span class="ca"></span></th><th><span class="cv"></span></th><th>Pontos</th></tr></thead><tbody></tbody></table></div>
+    <div class="rules" id="rules"></div>
+  </section>
+
+<style>
+.match{margin-bottom:12px}
+.mh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.date{font-weight:600;color:var(--mut);min-width:120px}
+.score{font-family:"Barlow Condensed";font-weight:700;font-size:28px;display:flex;gap:10px;align-items:center}
+.tl{color:#e2701f;font-style:normal}.tv{color:var(--acc);font-style:normal}
+.score b{background:#122017;color:#fff;border-radius:8px;padding:0 10px;min-width:40px;text-align:center}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.teams h3{font-size:20px;margin-bottom:6px}
+.teams ul{list-style:none;margin:0;padding:0}
+.teams li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.teams li .s{color:var(--mut);font-size:13px}
+.teams li b{color:var(--acc);font-family:"Barlow Condensed";font-size:18px}
+details summary{list-style:none;cursor:pointer}details summary::-webkit-details-marker{display:none}
+.more{margin-left:auto;font-size:14px;color:var(--acc);font-weight:600}
+@media(max-width:600px){.teams{grid-template-columns:1fr}}
+</style>
+  <section class="view" id="v-partidas">
+    <h2>Partidas</h2>
+    <p class="lead">Placar, times sorteados e scouts de cada quinta.</p>
+    <div id="lMatches"></div>
+  </section>
+
+<style>
+.duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;text-align:center}
+.duel .big{font-family:"Barlow Condensed";font-weight:700;font-size:clamp(48px,10vw,80px);line-height:1}
+.duel .l .big{color:#e2701f}.duel .v .big{color:var(--acc)}.duel .e .big{font-size:clamp(32px,6vw,48px);color:var(--mut)}
+.duel .cap{font-size:14px;color:var(--mut);font-weight:600}
+.duel h3{font-size:24px}
+.split{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:16px 0 10px;background:var(--line)}
+.split i{display:block;height:100%}
+.mini{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);flex-wrap:wrap;gap:6px 14px}
+.leaders{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:16px}
+.ld h3{font-size:19px;margin-bottom:2px}.ld .hint{font-size:13px;color:var(--mut);margin-bottom:8px}
+.ld ol{list-style:none;margin:0;padding:0}
+.ld li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.ld li:last-child{border:0}
+.ld li:first-child{font-weight:700;font-size:18px}
+.ld li:first-child b{font-size:28px}
+.ld b{font-family:"Barlow Condensed";color:var(--acc);font-size:20px;white-space:nowrap}
+.ld .none{color:var(--mut);font-size:14px}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+.rec .num{font-size:34px;color:var(--acc)}.rec p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.stitle{font-size:24px;margin:28px 0 0}
+</style>
+  <section class="view" id="v-estatisticas">
+    <h2>Estatísticas</h2>
+    <p class="lead">Laranja contra Verde, os líderes de cada quesito e os recordes da temporada.</p>
+    <div id="stats"></div>
+  </section>
+
+<style>
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.pc{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pc .nm{font-weight:600}
+.badge{font-size:12px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:600;white-space:nowrap}
+</style>
+  <section class="view" id="v-jogadores">
+    <h2>Elenco</h2>
+    <p class="lead" id="elencoLead">Jogadores e suas posições.</p>
+    <div class="plist" id="lPlayers"></div>
+  </section>
+</main>
+
+<script>
+{
+const DATA={"players": [{"id": "p_pia", "nome": "Piá", "posicao": "Lateral", "ativo": true}, {"id": "p_cirineo", "nome": "Cirineo", "posicao": "Lateral", "ativo": true}, {"id": "p_darlan", "nome": "Darlan", "posicao": "Meia", "ativo": true}, {"id": "p_luciano", "nome": "Luciano", "posicao": "Lateral", "ativo": true}, {"id": "p_sidiclei", "nome": "Sidiclei", "posicao": "Goleiro", "ativo": true}, {"id": "p_vanderlei", "nome": "Vanderlei", "posicao": "Lateral", "ativo": true}, {"id": "p_fabricio", "nome": "Fabricio", "posicao": "Volante", "ativo": true}, {"id": "p_cidinho", "nome": "Cidinho", "posicao": "Volante", "ativo": true}, {"id": "p_luiz", "nome": "Luiz", "posicao": "Lateral", "ativo": true}, {"id": "p_rafinha", "nome": "Rafinha", "posicao": "Volante", "ativo": true}, {"id": "p_marcos", "nome": "Marcos", "posicao": "Atacante", "ativo": true}, {"id": "p_cleber", "nome": "Cleber", "posicao": "Zagueiro", "ativo": true}, {"id": "p_victor", "nome": "Victor", "posicao": "Atacante", "ativo": true}, {"id": "p_gustavo", "nome": "Gustavo", "posicao": "Meia", "ativo": true}, {"id": "p_danilo", "nome": "Danilo", "posicao": "Volante", "ativo": true}, {"id": "p_marcones", "nome": "Marcones", "posicao": "Meia", "ativo": true}, {"id": "p_samuel", "nome": "Samuel", "posicao": "Zagueiro", "ativo": true}, {"id": "p_marcelo", "nome": "Marcelo", "posicao": "Meia", "ativo": true}, {"id": "p_dudu_rosa", "nome": "Dudu Rosa", "posicao": "Atacante", "ativo": true}, {"id": "p_adenilson", "nome": "Adenilson", "posicao": "Goleiro", "ativo": true}, {"id": "p_pierri", "nome": "Pierri", "posicao": "Lateral", "ativo": true}, {"id": "p_junior_rosa", "nome": "Junior Rosa", "posicao": "Atacante", "ativo": true}, {"id": "p_joni", "nome": "Joni", "posicao": "Atacante", "ativo": true}, {"id": "p_aron", "nome": "Aron", "posicao": "Goleiro", "ativo": true}, {"id": "p_nicolas", "nome": "Nicolas", "posicao": "Atacante", "ativo": true}, {"id": "p_sergio", "nome": "Sergio", "posicao": "Zagueiro", "ativo": true}, {"id": "p_jardel", "nome": "Jardel", "posicao": "Zagueiro", "ativo": true}, {"id": "p_fabio", "nome": "Fabio", "posicao": "Meia", "ativo": true}, {"id": "p_jayson", "nome": "Jayson", "posicao": "Meia", "ativo": true}, {"id": "p_keke", "nome": "Keke", "posicao": "Volante", "ativo": true}, {"id": "p_maicon", "nome": "Maicon", "posicao": "Atacante", "ativo": true}, {"id": "p_juba", "nome": "Juba", "posicao": "Goleiro", "ativo": true}, {"id": "p_serginho", "nome": "Serginho", "posicao": "Zagueiro", "ativo": true}, {"id": "p_edmar", "nome": "Edmar", "posicao": "Zagueiro", "ativo": true}, {"id": "p_gabriel", "nome": "Gabriel", "posicao": "Goleiro", "ativo": true}, {"id": "p_gian", "nome": "Gian", "posicao": "Zagueiro", "ativo": true}, {"id": "p_tiago", "nome": "Tiago", "posicao": "Goleiro", "ativo": true}, {"id": "p_joao", "nome": "João", "posicao": "Atacante", "ativo": true}, {"id": "p_fabricio_r", "nome": "Fabricio R.", "posicao": "Meia", "ativo": false}, {"id": "p_luiz_henrique", "nome": "Luiz Henrique", "posicao": "Atacante", "ativo": true}, {"id": "p_lucas", "nome": "Lucas", "posicao": "Goleiro", "ativo": true}, {"id": "p_jair", "nome": "Jair", "posicao": "Goleiro", "ativo": true}, {"id": "p_jeiel", "nome": "Jeiel", "posicao": "Atacante", "ativo": true}, {"id": "p_ed", "nome": "Ed", "posicao": "Zagueiro", "ativo": true}, {"id": "p_maian", "nome": "Maian", "posicao": "Meia", "ativo": true}, {"id": "p_edvan", "nome": "Edvan", "posicao": "Volante", "ativo": true}, {"id": "p_dudu_souza", "nome": "Dudu Souza", "posicao": "Atacante", "ativo": true}, {"id": "p_fernando", "nome": "Fernando", "posicao": "Atacante", "ativo": true}, {"id": "p_isael", "nome": "Isael", "posicao": "Atacante", "ativo": true}, {"id": "p_gabriel_garbari", "nome": "Gabriel Garbari", "posicao": "Volante", "ativo": true}], "matches": [{"id": "m20260625", "data": "2026-06-25", "placarA": 2, "placarB": 3, "timeA": ["p_aron", "p_luiz", "p_cirineo", "p_samuel", "p_rafinha", "p_luciano", "p_marcelo", "p_victor", "p_fabio", "p_marcos", "p_edmar", "p_dudu_rosa"], "timeB": ["p_tiago", "p_vanderlei", "p_pia", "p_danilo", "p_serginho", "p_sidiclei", "p_juba", "p_adenilson", "p_jayson", "p_darlan", "p_joni", "p_marcones", "p_fabricio"], "scouts": {"p_luciano": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_victor": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_marcos": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_vanderlei": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_serginho": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_jayson": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_joni": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_marcones": {"g": 1, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20260709", "data": "2026-07-09", "placarA": 2, "placarB": 2, "timeA": ["p_sidiclei", "p_adenilson", "p_danilo", "p_pierri", "p_vanderlei", "p_pia", "p_marcos", "p_darlan", "p_dudu_rosa", "p_joni", "p_nicolas", "p_luciano", "p_rafinha", "p_gian"], "timeB": ["p_lucas", "p_cirineo", "p_luiz", "p_samuel", "p_fabio", "p_marcelo", "p_gustavo", "p_junior_rosa", "p_juba", "p_victor", "p_keke", "p_cidinho", "p_cleber"], "scouts": {"p_marcos": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_joni": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_luciano": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_samuel": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_fabio": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_marcelo": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_gustavo": {"g": 2, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20260806", "data": "2026-08-06", "placarA": 0, "placarB": 3, "timeA": ["p_aron", "p_jair", "p_samuel", "p_keke", "p_vanderlei", "p_pierri", "p_fabricio", "p_gustavo", "p_fabio", "p_marcos", "p_dudu_rosa", "p_marcones", "p_luciano", "p_juba"], "timeB": ["p_sidiclei", "p_cirineo", "p_luiz", "p_cleber", "p_sergio", "p_adenilson", "p_danilo", "p_darlan", "p_marcelo", "p_nicolas", "p_pia", "p_gabriel_garbari", "p_rafinha", "p_serginho", "p_gian"], "scouts": {"p_jair": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_gustavo": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_nicolas": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_rafinha": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_serginho": {"g": 1, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20260818", "data": "2026-08-18", "placarA": 1, "placarB": 2, "timeA": ["p_aron", "p_cirineo", "p_cleber", "p_pia", "p_fabio", "p_luiz", "p_serginho", "p_adenilson", "p_jayson", "p_victor", "p_marcos", "p_lucas", "p_keke", "p_rafinha", "p_junior_rosa", "p_dudu_rosa", "p_marcones", "p_gian"], "timeB": ["p_sidiclei", "p_vanderlei", "p_edmar", "p_cidinho", "p_fabricio", "p_pierri", "p_marcelo", "p_darlan", "p_nicolas", "p_danilo", "p_joni", "p_gabriel_garbari", "p_gustavo", "p_luciano", "p_juba", "p_jair", "p_jardel", "p_sergio"], "scouts": {"p_luiz": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_adenilson": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_darlan": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_gustavo": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_juba": {"g": 0, "a": 1, "ca": 0, "cv": 0}}}, {"id": "m20260827", "data": "2026-08-27", "placarA": 0, "placarB": 3, "timeA": ["p_aron", "p_cleber", "p_pia", "p_fabio", "p_luiz", "p_serginho", "p_adenilson", "p_victor", "p_marcos", "p_lucas", "p_maicon", "p_rafinha", "p_junior_rosa", "p_dudu_rosa", "p_marcones", "p_gian"], "timeB": ["p_sidiclei", "p_vanderlei", "p_edmar", "p_cidinho", "p_fabricio", "p_pierri", "p_marcelo", "p_darlan", "p_nicolas", "p_danilo", "p_joni", "p_gabriel_garbari", "p_gustavo", "p_luciano", "p_juba", "p_jair", "p_jardel", "p_sergio"], "scouts": {"p_cleber": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_adenilson": {"g": 0, "a": 0, "ca": 0, "cv": 1}, "p_rafinha": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_fabricio": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_marcelo": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_darlan": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_nicolas": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_danilo": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_gustavo": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_juba": {"g": 0, "a": 1, "ca": 0, "cv": 0}}}, {"id": "m20260903", "data": "2026-09-03", "placarA": 1, "placarB": 1, "timeA": ["p_adenilson", "p_danilo", "p_cirineo", "p_luiz", "p_jayson", "p_marcos", "p_fabio", "p_darlan", "p_gian", "p_cidinho", "p_fabricio", "p_luciano", "p_juba"], "timeB": ["p_sidiclei", "p_cleber", "p_keke", "p_pierri", "p_vanderlei", "p_rafinha", "p_marcelo", "p_marcones", "p_gustavo", "p_junior_rosa", "p_nicolas", "p_victor", "p_pia"], "scouts": {"p_gian": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_pia": {"g": 1, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20260910", "data": "2026-09-10", "placarA": 1, "placarB": 0, "timeA": ["p_sidiclei", "p_danilo", "p_luciano", "p_cirineo", "p_pia", "p_rafinha", "p_fabricio", "p_marcones", "p_fabio", "p_marcos", "p_maicon", "p_junior_rosa"], "timeB": ["p_adenilson", "p_cleber", "p_sergio", "p_pierri", "p_vanderlei", "p_cidinho", "p_gabriel_garbari", "p_nicolas", "p_gustavo", "p_victor", "p_darlan"], "scouts": {"p_maicon": {"g": 1, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20260917", "data": "2026-09-17", "placarA": 2, "placarB": 3, "timeA": ["p_adenilson", "p_edmar", "p_danilo", "p_pierri", "p_fabio", "p_fabricio", "p_nicolas", "p_gustavo", "p_victor", "p_dudu_rosa", "p_vanderlei", "p_samuel", "p_marcones"], "timeB": ["p_sidiclei", "p_sergio", "p_cirineo", "p_pia", "p_jayson", "p_luciano", "p_cidinho", "p_marcelo", "p_rafinha", "p_darlan", "p_joni", "p_maicon", "p_cleber"], "scouts": {"p_danilo": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_dudu_rosa": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_vanderlei": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_jayson": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_darlan": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_joni": {"g": 0, "a": 2, "ca": 1, "cv": 0}, "p_maicon": {"g": 2, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20260925", "data": "2026-09-25", "placarA": 4, "placarB": 2, "timeA": ["p_aron", "p_sergio", "p_edmar", "p_luiz", "p_marcos", "p_marcones", "p_darlan", "p_gustavo", "p_nicolas", "p_cleber", "p_cirineo", "p_marcelo", "p_rafinha", "p_junior_rosa"], "timeB": ["p_sidiclei", "p_samuel", "p_adenilson", "p_pierri", "p_vanderlei", "p_pia", "p_fabio", "p_fabricio", "p_victor", "p_maicon", "p_joni", "p_jayson", "p_luciano", "p_dudu_rosa"], "scouts": {"p_marcos": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_gustavo": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_junior_rosa": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_adenilson": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_victor": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_maicon": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_joni": {"g": 1, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20261008", "data": "2026-10-08", "placarA": 3, "placarB": 4, "timeA": ["p_sidiclei", "p_samuel", "p_cidinho", "p_gian", "p_cirineo", "p_luiz", "p_danilo", "p_jair", "p_jardel", "p_darlan", "p_victor", "p_junior_rosa"], "timeB": ["p_adenilson", "p_cleber", "p_serginho", "p_fabricio", "p_pierri", "p_vanderlei", "p_marcelo", "p_fabio", "p_pia", "p_luciano", "p_gustavo", "p_rafinha"], "scouts": {"p_danilo": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_darlan": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_victor": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_junior_rosa": {"g": 1, "a": 2, "ca": 0, "cv": 0}, "p_serginho": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_fabricio": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_marcelo": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_luciano": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_gustavo": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_samuel": {"g": 0, "a": 0, "ca": 0, "cv": 0, "gc": 1}}}, {"id": "m20261015", "data": "2026-10-15", "placarA": 5, "placarB": 1, "timeA": ["p_sidiclei", "p_cirineo", "p_luiz", "p_sergio", "p_cleber", "p_fabio", "p_fabricio", "p_adenilson", "p_danilo", "p_luciano", "p_victor", "p_marcones", "p_rafinha"], "timeB": ["p_aron", "p_vanderlei", "p_pierri", "p_samuel", "p_jair", "p_cidinho", "p_pia", "p_jardel", "p_gustavo", "p_maicon", "p_darlan", "p_gabriel_garbari", "p_marcos"], "scouts": {"p_danilo": {"g": 0, "a": 3, "ca": 1, "cv": 0}, "p_luciano": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_victor": {"g": 2, "a": 1, "ca": 0, "cv": 0}, "p_rafinha": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_gustavo": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_marcos": {"g": 0, "a": 1, "ca": 0, "cv": 0}}}, {"id": "m20261022", "data": "2026-10-22", "placarA": 5, "placarB": 5, "timeA": ["p_aron", "p_adenilson", "p_vanderlei", "p_pierri", "p_marcelo", "p_rafinha", "p_marcones", "p_jair", "p_junior_rosa", "p_fabio", "p_jardel", "p_sergio", "p_luciano"], "timeB": ["p_sidiclei", "p_cirineo", "p_luiz", "p_gian", "p_samuel", "p_cidinho", "p_pia", "p_fabricio", "p_gustavo", "p_joni", "p_nicolas", "p_dudu_rosa"], "scouts": {"p_pierri": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_marcelo": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_fabio": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_jardel": {"g": 0, "a": 2, "ca": 0, "cv": 0}, "p_luciano": {"g": 2, "a": 2, "ca": 0, "cv": 0}, "p_gustavo": {"g": 3, "a": 0, "ca": 0, "cv": 0}, "p_nicolas": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_dudu_rosa": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_sergio": {"g": 0, "a": 0, "ca": 0, "cv": 0, "gc": 1}}}, {"id": "m20261029", "data": "2026-10-29", "placarA": 2, "placarB": 1, "timeA": ["p_sidiclei", "p_vanderlei", "p_darlan", "p_marcones", "p_pierri", "p_luiz_henrique", "p_marcos", "p_fabio", "p_dudu_rosa", "p_joni", "p_jardel", "p_cleber", "p_sergio"], "timeB": ["p_aron", "p_cirineo", "p_pia", "p_jair", "p_fabricio", "p_cidinho", "p_adenilson", "p_nicolas", "p_victor", "p_junior_rosa", "p_maicon", "p_luciano", "p_rafinha"], "scouts": {"p_darlan": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_fabio": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_dudu_rosa": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_jardel": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_junior_rosa": {"g": 1, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20261105", "data": "2026-11-05", "placarA": 1, "placarB": 3, "timeA": ["p_sidiclei", "p_cirineo", "p_pia", "p_jardel", "p_cleber", "p_darlan", "p_luciano", "p_marcos", "p_nicolas", "p_victor", "p_rafinha", "p_junior_rosa", "p_jair", "p_tiago"], "timeB": ["p_gian", "p_vanderlei", "p_pierri", "p_fabricio", "p_adenilson", "p_gustavo", "p_luiz_henrique", "p_samuel", "p_dudu_rosa", "p_joni", "p_fabio", "p_maian", "p_cidinho", "p_gabriel_garbari"], "scouts": {"p_sidiclei": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_gustavo": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_luiz_henrique": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_samuel": {"g": 0, "a": 1, "ca": 0, "cv": 1}, "p_dudu_rosa": {"g": 1, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20261112", "data": "2026-11-12", "placarA": 4, "placarB": 4, "timeA": ["p_sidiclei", "p_pierri", "p_vanderlei", "p_fabricio", "p_nicolas", "p_cidinho", "p_victor", "p_marcelo", "p_pia", "p_tiago", "p_samuel", "p_edvan", "p_cleber", "p_gustavo", "p_marcos", "p_gabriel_garbari"], "timeB": ["p_aron", "p_cirineo", "p_luiz", "p_darlan", "p_fabio", "p_luiz_henrique", "p_maicon", "p_jayson", "p_marcones", "p_danilo", "p_maian", "p_sergio", "p_jardel", "p_jair", "p_gian", "p_luciano"], "scouts": {"p_fabricio": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_gustavo": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_marcos": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_luiz_henrique": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_maian": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_jardel": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_luciano": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_jair": {"g": 0, "a": 0, "ca": 0, "cv": 0, "gc": 1}, "p_sergio": {"g": 0, "a": 0, "ca": 0, "cv": 0, "gc": 1}}}, {"id": "m20261126", "data": "2026-11-26", "placarA": 3, "placarB": 7, "timeA": ["p_aron", "p_luiz", "p_cirineo", "p_cidinho", "p_edvan", "p_jair", "p_samuel", "p_tiago", "p_marcones", "p_nicolas", "p_pia", "p_joni", "p_junior_rosa", "p_fabricio", "p_jardel"], "timeB": ["p_sidiclei", "p_vanderlei", "p_pierri", "p_sergio", "p_gian", "p_fabio", "p_darlan", "p_marcelo", "p_dudu_rosa", "p_luiz_henrique", "p_marcos", "p_jayson", "p_adenilson", "p_victor"], "scouts": {"p_jair": {"g": 1, "a": 0, "ca": 1, "cv": 0}, "p_marcones": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_joni": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_fabricio": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_vanderlei": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_gian": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_darlan": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_marcelo": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_dudu_rosa": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_luiz_henrique": {"g": 3, "a": 2, "ca": 0, "cv": 0}, "p_adenilson": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_victor": {"g": 1, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20261203", "data": "2026-12-03", "placarA": 2, "placarB": 3, "timeA": ["p_aron", "p_luciano", "p_tiago", "p_cidinho", "p_sergio", "p_luiz", "p_gustavo", "p_adenilson", "p_victor", "p_maian", "p_fabricio", "p_edvan", "p_cleber", "p_maicon", "p_nicolas", "p_junior_rosa", "p_gian", "p_marcones"], "timeB": ["p_sidiclei", "p_marcelo", "p_gabriel_garbari", "p_jayson", "p_jardel", "p_pierri", "p_luiz_henrique", "p_marcos", "p_darlan", "p_fabio", "p_lucas", "p_pia", "p_cirineo", "p_samuel", "p_joni", "p_dudu_rosa", "p_jair"], "scouts": {"p_victor": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_fabricio": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_cleber": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_maicon": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_marcones": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_jardel": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_luiz_henrique": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_joni": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_jayson": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_dudu_rosa": {"g": 0, "a": 1, "ca": 0, "cv": 0}}}, {"id": "m20260205", "data": "2026-02-05", "placarA": 3, "placarB": 4, "timeA": ["p_sidiclei", "p_marcones", "p_cirineo", "p_sergio", "p_adenilson", "p_pia", "p_dudu_rosa", "p_fabricio", "p_cleber", "p_serginho", "p_luiz", "p_darlan", "p_jardel", "p_marcos", "p_isael"], "timeB": ["p_gabriel", "p_luciano", "p_cidinho", "p_rafinha", "p_jeiel", "p_keke", "p_joao", "p_fabricio_r", "p_maicon", "p_vanderlei", "p_gustavo", "p_pierri", "p_ed", "p_samuel", "p_danilo"], "scouts": {"p_sidiclei": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_jardel": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_marcos": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_jeiel": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_joao": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_fabricio_r": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_vanderlei": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_gustavo": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_samuel": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_pierri": {"g": 0, "a": 0, "ca": 0, "cv": 0, "gc": 1}}}, {"id": "m20260212", "data": "2026-02-12", "placarA": 7, "placarB": 5, "timeA": ["p_adenilson", "p_pierri", "p_vanderlei", "p_luciano", "p_marcones", "p_danilo", "p_sergio", "p_cleber", "p_marcos", "p_victor", "p_darlan", "p_junior_rosa", "p_rafinha", "p_cidinho", "p_fernando"], "timeB": ["p_juba", "p_samuel", "p_dudu_rosa", "p_luiz", "p_cirineo", "p_gustavo", "p_joao", "p_fabricio_r", "p_fabricio", "p_dudu_souza", "p_maicon", "p_pia", "p_jardel", "p_jeiel", "p_marcelo"], "scouts": {"p_adenilson": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_pierri": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_marcones": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_marcos": {"g": 2, "a": 3, "ca": 0, "cv": 0}, "p_victor": {"g": 1, "a": 2, "ca": 0, "cv": 0}, "p_darlan": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_luiz": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_gustavo": {"g": 0, "a": 3, "ca": 0, "cv": 0}, "p_joao": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_fabricio_r": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_maicon": {"g": 3, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20260219", "data": "2026-02-19", "placarA": 3, "placarB": 3, "timeA": ["p_aron", "p_vanderlei", "p_keke", "p_danilo", "p_jardel", "p_pierri", "p_joao", "p_fabricio_r", "p_darlan", "p_victor", "p_marcos", "p_junior_rosa", "p_pia", "p_cleber"], "timeB": ["p_gabriel", "p_ed", "p_cirineo", "p_luiz", "p_dudu_souza", "p_rafinha", "p_fabricio", "p_dudu_rosa", "p_maicon", "p_gustavo", "p_marcones", "p_serginho", "p_cidinho", "p_luciano"], "scouts": {"p_danilo": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_pierri": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_darlan": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_cleber": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_gabriel": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_dudu_souza": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_dudu_rosa": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_maicon": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_gustavo": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_luciano": {"g": 0, "a": 0, "ca": 1, "cv": 0}}}, {"id": "m20260226", "data": "2026-02-26", "placarA": 3, "placarB": 3, "timeA": ["p_gabriel", "p_pia", "p_dudu_rosa", "p_jardel", "p_cleber", "p_luiz", "p_danilo", "p_fabricio", "p_gustavo", "p_maicon", "p_jeiel", "p_dudu_souza", "p_marcones", "p_marcelo", "p_adenilson"], "timeB": ["p_aron", "p_ed", "p_keke", "p_cirineo", "p_pierri", "p_serginho", "p_joao", "p_darlan", "p_victor", "p_marcos", "p_fabricio_r", "p_luciano", "p_junior_rosa", "p_cidinho", "p_rafinha"], "scouts": {"p_jardel": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_fabricio": {"g": 0, "a": 1, "ca": 1, "cv": 0}, "p_gustavo": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_jeiel": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_adenilson": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_pierri": {"g": 0, "a": 2, "ca": 0, "cv": 0}, "p_darlan": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_victor": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_marcos": {"g": 0, "a": 1, "ca": 0, "cv": 0}}}, {"id": "m20260402", "data": "2026-04-02", "placarA": 4, "placarB": 5, "timeA": ["p_tiago", "p_samuel", "p_jayson", "p_pierri", "p_marcones", "p_vanderlei", "p_cleber", "p_danilo", "p_darlan", "p_fabricio_r", "p_joni", "p_pia", "p_nicolas"], "timeB": ["p_aron", "p_cirineo", "p_luiz", "p_sergio", "p_adenilson", "p_marcelo", "p_juba", "p_maicon", "p_luciano", "p_joao", "p_fabricio", "p_sidiclei", "p_keke"], "scouts": {"p_jayson": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_darlan": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_fabricio_r": {"g": 0, "a": 1, "ca": 1, "cv": 0}, "p_joni": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_nicolas": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_marcelo": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_maicon": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_luciano": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_joao": {"g": 3, "a": 0, "ca": 0, "cv": 0}, "p_fabricio": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_keke": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_adenilson": {"g": 0, "a": 0, "ca": 0, "cv": 0, "gc": 1}}}, {"id": "m20260409", "data": "2026-04-09", "placarA": 4, "placarB": 4, "timeA": ["p_gabriel", "p_luiz", "p_cirineo", "p_adenilson", "p_jayson", "p_juba", "p_ed", "p_marcelo", "p_joni", "p_fabricio_r", "p_joao", "p_marcos", "p_pia", "p_cleber"], "timeB": ["p_sidiclei", "p_vanderlei", "p_pierri", "p_samuel", "p_cidinho", "p_keke", "p_jardel", "p_darlan", "p_victor", "p_luciano", "p_rafinha", "p_junior_rosa", "p_marcones", "p_maicon"], "scouts": {"p_jayson": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_joni": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_fabricio_r": {"g": 0, "a": 1, "ca": 1, "cv": 0}, "p_joao": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_marcos": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_cleber": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_samuel": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_victor": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_luciano": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_junior_rosa": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_maicon": {"g": 1, "a": 1, "ca": 0, "cv": 0}}}, {"id": "m20260416", "data": "2026-04-16", "placarA": 5, "placarB": 4, "timeA": ["p_sidiclei", "p_samuel", "p_keke", "p_dudu_rosa", "p_luiz", "p_cirineo", "p_adenilson", "p_fabricio_r", "p_darlan", "p_joni", "p_victor", "p_marcos", "p_serginho", "p_rafinha", "p_junior_rosa"], "timeB": ["p_aron", "p_vanderlei", "p_pia", "p_jardel", "p_danilo", "p_marcelo", "p_fabricio", "p_gustavo", "p_jayson", "p_maicon", "p_edmar", "p_joao", "p_marcones", "p_cleber", "p_luciano"], "scouts": {"p_keke": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_dudu_rosa": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_darlan": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_joni": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_victor": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_marcos": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_rafinha": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_danilo": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_marcelo": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_maicon": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_luciano": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_samuel": {"g": 0, "a": 0, "ca": 0, "cv": 0, "gc": 1}}}, {"id": "m20260423", "data": "2026-04-23", "placarA": 2, "placarB": 5, "timeA": ["p_aron", "p_adenilson", "p_sergio", "p_vanderlei", "p_pia", "p_danilo", "p_fabricio", "p_jayson", "p_luciano", "p_joao", "p_junior_rosa", "p_marcos", "p_tiago", "p_cidinho"], "timeB": ["p_sidiclei", "p_cirineo", "p_luiz", "p_cleber", "p_edmar", "p_serginho", "p_rafinha", "p_juba", "p_darlan", "p_joni", "p_dudu_rosa", "p_maicon", "p_gustavo", "p_marcones"], "scouts": {"p_danilo": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_fabricio": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_junior_rosa": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_sidiclei": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_darlan": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_joni": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_dudu_rosa": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_maicon": {"g": 2, "a": 1, "ca": 0, "cv": 0}, "p_gustavo": {"g": 1, "a": 1, "ca": 0, "cv": 0}}}, {"id": "m20260430", "data": "2026-04-30", "placarA": 0, "placarB": 4, "timeA": ["p_tiago", "p_luiz", "p_cirineo", "p_adenilson", "p_sergio", "p_samuel", "p_dudu_rosa", "p_marcelo", "p_cidinho", "p_marcones", "p_rafinha", "p_victor", "p_fernando", "p_jeiel", "p_sidiclei"], "timeB": ["p_aron", "p_vanderlei", "p_pierri", "p_fabricio", "p_cleber", "p_keke", "p_jardel", "p_darlan", "p_nicolas", "p_joni", "p_danilo", "p_junior_rosa", "p_pia"], "scouts": {"p_nicolas": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_joni": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_danilo": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_junior_rosa": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_pia": {"g": 1, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20260507", "data": "2026-05-07", "placarA": 5, "placarB": 8, "timeA": ["p_tiago", "p_aron", "p_cirineo", "p_luiz", "p_sergio", "p_keke", "p_danilo", "p_fabricio_r", "p_gustavo", "p_joni", "p_victor", "p_adenilson", "p_marcelo", "p_juba", "p_cleber"], "timeB": ["p_sidiclei", "p_vanderlei", "p_pia", "p_samuel", "p_serginho", "p_fabricio", "p_jayson", "p_luciano", "p_marcos", "p_darlan", "p_rafinha", "p_nicolas", "p_cidinho"], "scouts": {"p_aron": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_danilo": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_fabricio_r": {"g": 0, "a": 2, "ca": 0, "cv": 0}, "p_gustavo": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_victor": {"g": 3, "a": 0, "ca": 0, "cv": 0}, "p_marcelo": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_cleber": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_fabricio": {"g": 0, "a": 2, "ca": 0, "cv": 0}, "p_jayson": {"g": 4, "a": 1, "ca": 0, "cv": 0}, "p_luciano": {"g": 0, "a": 3, "ca": 0, "cv": 0}, "p_marcos": {"g": 0, "a": 2, "ca": 0, "cv": 0}, "p_darlan": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_nicolas": {"g": 2, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20260514", "data": "2026-05-14", "placarA": 4, "placarB": 1, "timeA": ["p_sidiclei", "p_cirineo", "p_edmar", "p_samuel", "p_danilo", "p_rafinha", "p_luiz", "p_gustavo", "p_darlan", "p_nicolas", "p_victor", "p_junior_rosa", "p_luciano"], "timeB": ["p_adenilson", "p_pia", "p_serginho", "p_jardel", "p_keke", "p_fabricio", "p_marcos", "p_joni", "p_jayson", "p_vanderlei", "p_dudu_rosa", "p_cleber", "p_cidinho"], "scouts": {"p_danilo": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_gustavo": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_darlan": {"g": 0, "a": 2, "ca": 1, "cv": 0}, "p_nicolas": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_victor": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_luciano": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_keke": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_fabricio": {"g": 1, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20260521", "data": "2026-05-21", "placarA": 6, "placarB": 3, "timeA": ["p_adenilson", "p_aron", "p_luciano", "p_vanderlei", "p_keke", "p_pia", "p_fabricio", "p_marcos", "p_marcones", "p_dudu_rosa", "p_rafinha"], "timeB": ["p_sidiclei", "p_cirineo", "p_luiz", "p_cidinho", "p_danilo", "p_darlan", "p_gustavo", "p_victor", "p_samuel", "p_marcelo", "p_edmar"], "scouts": {"p_adenilson": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_luciano": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_vanderlei": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_pia": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_fabricio": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_marcos": {"g": 1, "a": 2, "ca": 0, "cv": 0}, "p_marcones": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_rafinha": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_darlan": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_gustavo": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_samuel": {"g": 1, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20260528", "data": "2026-05-28", "placarA": 3, "placarB": 2, "timeA": ["p_sidiclei", "p_cirineo", "p_luiz", "p_adenilson", "p_fabricio", "p_dudu_rosa", "p_marcelo", "p_gustavo", "p_nicolas", "p_jardel", "p_samuel", "p_luciano", "p_joni", "p_juba"], "timeB": ["p_aron", "p_pia", "p_pierri", "p_keke", "p_sergio", "p_danilo", "p_rafinha", "p_darlan", "p_marcos", "p_victor", "p_jayson", "p_cidinho", "p_edmar"], "scouts": {"p_adenilson": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_fabricio": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_marcelo": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_luciano": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_joni": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_keke": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_darlan": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_victor": {"g": 0, "a": 1, "ca": 0, "cv": 0}}}, {"id": "m20260604", "data": "2026-06-04", "placarA": 3, "placarB": 1, "timeA": ["p_sidiclei", "p_juba", "p_luciano", "p_danilo", "p_marcelo", "p_fabio", "p_dudu_rosa", "p_samuel", "p_gustavo", "p_joni", "p_jardel", "p_victor", "p_serginho"], "timeB": ["p_adenilson", "p_sergio", "p_cleber", "p_keke", "p_cidinho", "p_cirineo", "p_pia", "p_darlan", "p_edmar", "p_marcos", "p_nicolas", "p_junior_rosa", "p_jayson"], "scouts": {"p_juba": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_dudu_rosa": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_joni": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_victor": {"g": 1, "a": 2, "ca": 0, "cv": 0}, "p_adenilson": {"g": 0, "a": 0, "ca": 1, "cv": 0}, "p_keke": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_darlan": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_nicolas": {"g": 0, "a": 0, "ca": 1, "cv": 0}}}, {"id": "m20260611", "data": "2026-06-11", "placarA": 3, "placarB": 5, "timeA": ["p_aron", "p_cirineo", "p_luiz", "p_cidinho", "p_rafinha", "p_samuel", "p_edmar", "p_adenilson", "p_danilo", "p_nicolas", "p_darlan", "p_marcos", "p_juba", "p_junior_rosa"], "timeB": ["p_sidiclei", "p_cleber", "p_jardel", "p_vanderlei", "p_luciano", "p_fabricio", "p_gustavo", "p_jayson", "p_marcelo", "p_dudu_rosa", "p_joni", "p_fabio", "p_pia", "p_marcones"], "scouts": {"p_samuel": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_adenilson": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_nicolas": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_darlan": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_marcos": {"g": 0, "a": 2, "ca": 0, "cv": 0}, "p_jardel": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_gustavo": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_jayson": {"g": 2, "a": 1, "ca": 1, "cv": 0}, "p_joni": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_fabio": {"g": 0, "a": 1, "ca": 0, "cv": 0}}}, {"id": "m20260618", "data": "2026-06-18", "placarA": 7, "placarB": 7, "timeA": ["p_sidiclei", "p_vanderlei", "p_pia", "p_fabio", "p_sergio", "p_danilo", "p_luciano", "p_adenilson", "p_dudu_rosa", "p_jayson", "p_marcos", "p_darlan", "p_cidinho"], "timeB": ["p_tiago", "p_cirineo", "p_luiz", "p_samuel", "p_cleber", "p_juba", "p_gustavo", "p_marcelo", "p_joni", "p_marcones", "p_junior_rosa", "p_victor", "p_rafinha"], "scouts": {"p_sidiclei": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_dudu_rosa": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_jayson": {"g": 1, "a": 3, "ca": 0, "cv": 0}, "p_marcos": {"g": 1, "a": 2, "ca": 0, "cv": 0}, "p_darlan": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_luiz": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_samuel": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_juba": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_gustavo": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_joni": {"g": 2, "a": 1, "ca": 0, "cv": 0}, "p_junior_rosa": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_victor": {"g": 1, "a": 1, "ca": 0, "cv": 0}}}, {"id": "m20260730", "data": "2026-07-30", "placarA": 2, "placarB": 2, "timeA": ["p_aron", "p_gian", "p_edmar", "p_pierri", "p_vanderlei", "p_fabricio", "p_rafinha", "p_fabio", "p_luciano", "p_marcos", "p_joni", "p_junior_rosa", "p_jardel", "p_marcones", "p_jayson"], "timeB": ["p_sidiclei", "p_samuel", "p_adenilson", "p_pia", "p_luiz", "p_juba", "p_gustavo", "p_darlan", "p_dudu_rosa", "p_nicolas", "p_victor", "p_keke", "p_marcelo", "p_danilo", "p_gabriel_garbari", "p_cleber"], "scouts": {"p_marcos": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_joni": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_samuel": {"g": 0, "a": 0, "ca": 0, "cv": 0, "gc": 1}, "p_gustavo": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_victor": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_keke": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_danilo": {"g": 1, "a": 0, "ca": 0, "cv": 0}}}, {"id": "m20260723", "data": "2026-07-23", "placarA": 4, "placarB": 5, "timeA": ["p_adenilson", "p_sergio", "p_danilo", "p_luciano", "p_luiz", "p_nicolas", "p_samuel", "p_fabricio", "p_cidinho", "p_cirineo", "p_marcos", "p_junior_rosa", "p_rafinha", "p_gabriel_garbari"], "timeB": ["p_aron", "p_keke", "p_edmar", "p_marcelo", "p_gustavo", "p_vanderlei", "p_dudu_rosa", "p_darlan", "p_victor", "p_fabio", "p_pia", "p_marcones", "p_pierri", "p_cleber", "p_gian"], "scouts": {"p_sergio": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_luciano": {"g": 0, "a": 2, "ca": 0, "cv": 0}, "p_nicolas": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_samuel": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_marcos": {"g": 1, "a": 1, "ca": 0, "cv": 0}, "p_keke": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_gustavo": {"g": 1, "a": 2, "ca": 0, "cv": 0}, "p_dudu_rosa": {"g": 1, "a": 0, "ca": 0, "cv": 0}, "p_victor": {"g": 2, "a": 0, "ca": 0, "cv": 0}, "p_fabio": {"g": 0, "a": 1, "ca": 0, "cv": 0}, "p_pierri": {"g": 1, "a": 0, "ca": 0, "cv": 0}}}], "cfg": {"presenca": 3, "vitoria": 3, "empate": 1, "gol": 2, "golDef": 3, "assist": 1, "assistDef": 2, "amarelo": -1, "vermelho": -3, "golContra": -2, "defensores": ["Goleiro", "Zagueiro", "Lateral", "Volante"]}, "atualizado": "10/12/2026, com 35 partidas (até 03/12)"};
+const POS=["Goleiro","Zagueiro","Lateral","Volante","Meia","Atacante"];
+const LBL={presenca:"Presença",vitoria:"Vitória",empate:"Empate",gol:"Gol",golDef:"Gol (defensor)",assist:"Assistência",assistDef:"Assist. (defensor)",amarelo:"Cartão amarelo",vermelho:"Cartão vermelho",golContra:"Gol contra"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S={players:DATA.players,matches:DATA.matches,open:null};
+const fmtD=s=>{const[y,m,d]=(s||"").split("-").map(Number);if(!y)return s||"";return new Date(y,m-1,d).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short",year:"numeric"})};
+const pName=id=>S.players.find(p=>p.id===id)?.nome||"(removido)";
+const pPos=(m,id)=>m.pos?.[id]||S.players.find(p=>p.id===id)?.posicao||"";
+const C=()=>DATA.cfg;
+
+function mp(m,id){
+  const t=(m.timeA||[]).includes(id)?"A":(m.timeB||[]).includes(id)?"B":null;if(!t)return null;
+  const c=C(),def=(c.defensores||[]).includes(pPos(m,id)),s=m.scouts?.[id]||{};
+  const pa=+m.placarA||0,pb=+m.placarB||0,v=t==="A"?pa>pb:pb>pa,e=pa===pb;
+  const g=+s.g||0,a=+s.a||0,ca=+s.ca||0,cv=+s.cv||0,gc=+s.gc||0;
+  const pts=c.presenca+(v?c.vitoria:e?c.empate:0)+g*(def?c.golDef:c.gol)+a*(def?c.assistDef:c.assist)+ca*c.amarelo+cv*c.vermelho+gc*c.golContra;
+  return{t,v,e,g,a,ca,cv,gc,pts};
+}
+function ranking(){
+  const r={};
+  for(const m of S.matches)for(const id of [...(m.timeA||[]),...(m.timeB||[])]){
+    const x=mp(m,id);if(!x)continue;
+    const o=r[id]||(r[id]={id,j:0,v:0,g:0,a:0,ca:0,cv:0,pts:0});
+    o.j++;o.v+=x.v?1:0;o.g+=x.g;o.a+=x.a;o.ca+=x.ca;o.cv+=x.cv;o.pts+=x.pts;
+  }
+  return Object.values(r).sort((a,b)=>b.pts-a.pts||b.v-a.v||b.g-a.g||pName(a.id).localeCompare(pName(b.id)));
+}
+const sortedMatches=()=>[...S.matches].sort((a,b)=>(b.data||"").localeCompare(a.data||""));
+
+function renderRank(){
+  const rk=ranking(),tb=$("tRank").tBodies[0];
+  $("podium").innerHTML=[1,0,2].map(i=>{const o=rk[i];if(!o)return"";
+    return`<div class="pd p${i+1}"><div class="rk">${i+1}º lugar</div><div class="num">${o.pts}</div><div class="nm">${esc(pName(o.id))}</div></div>`}).join("");
+  tb.innerHTML=rk.map((o,i)=>{
+    let row=`<tr class="pl" data-id="${esc(o.id)}"><td>${i+1}</td><td>${esc(pName(o.id))} <span class="tag">${esc(S.players.find(p=>p.id===o.id)?.posicao||"")}</span></td><td>${o.j}</td><td>${o.v}</td><td>${o.g}</td><td>${o.a}</td><td>${o.ca}</td><td>${o.cv}</td><td class="pts">${o.pts}</td></tr>`;
+    if(S.open===o.id){
+      const h=sortedMatches().map(m=>{const x=mp(m,o.id);if(!x)return"";return`${esc(fmtD(m.data))}: ${x.v?"vitória":x.e?"empate":"derrota"}${x.g?`, ${x.g} gol(s)`:""}${x.a?`, ${x.a} assist.`:""}${x.ca?`, ${x.ca} amarelo`:""}${x.cv?`, ${x.cv} vermelho`:""}${x.gc?`, ${x.gc} gol contra`:""} → <b>${x.pts} pts</b>`}).filter(Boolean).join("<br>");
+      row+=`<tr class="hist"><td colspan="9">${h}</td></tr>`;
+    }
+    return row}).join("");
+  const c=C();
+  $("rules").innerHTML=Object.keys(LBL).map(k=>`<span>${LBL[k]}: ${c[k]>0?"+":""}${c[k]}</span>`).join("")+`<span>Defensores: ${esc((c.defensores||[]).join(", "))}</span>`;
+}
+$("tRank").addEventListener("click",e=>{const tr=e.target.closest("tr.pl");if(!tr)return;S.open=S.open===tr.dataset.id?null:tr.dataset.id;renderRank()});
+
+function renderMatches(){
+  const ms=sortedMatches();
+  $("sub").textContent=`${ms.length} partidas disputadas · última em ${fmtD(ms[0].data)}`;
+  const team=(m,k)=>`<ul>${(m["time"+k]||[]).map(id=>{const x=mp(m,id);const s=[x.g?`${x.g} gol`:"",x.a?`${x.a} assist.`:"",x.ca?'<span class="ca"></span>'.repeat(x.ca):"",x.cv?'<span class="cv"></span>'.repeat(x.cv):"",x.gc?`${x.gc} contra`:""].filter(Boolean).join(" ");
+    return`<li><span>${esc(pName(id))} <span class="s">${esc(pPos(m,id))}</span> ${s}</span><b>${x.pts}</b></li>`}).join("")}</ul>`;
+  $("lMatches").innerHTML=ms.map(m=>`<details class="card match"><summary class="mh"><span class="date">${esc(fmtD(m.data))}</span><span class="score"><i class="tl">Laranja</i> <b>${+m.placarA||0}</b>×<b>${+m.placarB||0}</b> <i class="tv">Verde</i></span><span class="more">Ver times</span></summary>
+    <div class="teams"><div><h3 class="tl">Laranja</h3>${team(m,"A")}</div><div><h3 class="tv">Verde</h3>${team(m,"B")}</div></div></details>`).join("");
+}
+
+function renderPlayers(){
+  const ps=[...S.players].filter(p=>p.ativo!==false).sort((a,b)=>POS.indexOf(a.posicao)-POS.indexOf(b.posicao)||a.nome.localeCompare(b.nome));
+  $("elencoLead").textContent=`${ps.length} jogadores no elenco.`;
+  $("lPlayers").innerHTML=ps.map(p=>`<div class="card pc"><span class="nm">${esc(p.nome)}</span><span class="badge">${esc(p.posicao)}${(C().defensores||[]).includes(p.posicao)?" · def.":""}</span></div>`).join("");
+}
+
+function renderStats(){
+  const el=$("stats"),ms=S.matches;
+  let lv=0,vv=0,em=0,gl=0,gv=0,big=null,most=null,best=null;const P={};
+  for(const m of ms){
+    const pa=+m.placarA||0,pb=+m.placarB||0;gl+=pa;gv+=pb;
+    if(pa>pb)lv++;else if(pb>pa)vv++;else em++;
+    const df=Math.abs(pa-pb);if(df&&(!big||df>big.df||(df===big.df&&pa+pb>big.t)))big={m,df,t:pa+pb};
+    if(!most||pa+pb>most.t)most={m,t:pa+pb};
+    for(const id of [...(m.timeA||[]),...(m.timeB||[])]){const x=mp(m,id);if(!x)continue;
+      const o=P[id]||(P[id]={id,j:0,v:0,e:0,d:0,g:0,a:0,ca:0,cv:0,gc:0,pts:0});
+      o.j++;if(x.v)o.v++;else if(x.e)o.e++;else o.d++;o.g+=x.g;o.a+=x.a;o.ca+=x.ca;o.cv+=x.cv;o.gc+=x.gc;o.pts+=x.pts;
+      if(!best||x.pts>best.pts)best={id,m,pts:x.pts}}
+  }
+  const n=ms.length,arr=Object.values(P),minJ=Math.max(3,Math.ceil(n*0.25)),defs=C().defensores||[];
+  const pos=id=>S.players.find(p=>p.id===id)?.posicao||"";
+  const pct=x=>Math.round(x*100)+"%";
+  const cats=[
+    ["Artilheiro","Mais gols",o=>o.g,v=>v+" gols"],
+    ["Garçom","Mais assistências",o=>o.a,v=>v+" assist."],
+    ["Mais vitórias","Jogos vencidos",o=>o.v,v=>v+" V"],
+    ["Mais presenças","Jogos disputados",o=>o.j,v=>v+" jogos"],
+    ["Melhor aproveitamento",`% de vitórias, mín. ${minJ} jogos`,o=>o.j>=minJ?o.v/o.j:null,pct],
+    ["Mais pontos por jogo",`Média no Cartola, mín. ${minJ} jogos`,o=>o.j>=minJ?o.pts/o.j:null,v=>v.toFixed(1).replace(".",",")],
+    ["Participações em gol","Gols + assistências",o=>o.g+o.a,v=>v],
+    ["Defensor artilheiro","Gols de goleiros, zagueiros, laterais e volantes",o=>defs.includes(pos(o.id))?o.g:null,v=>v+" gols"],
+    ["Mais cartões amarelos","",o=>o.ca||null,v=>v],
+    ["Mais cartões vermelhos","",o=>o.cv||null,v=>v],
+    ["Mais gols contra","",o=>o.gc||null,v=>v],
+    ["Mais derrotas","Jogos perdidos",o=>o.d,v=>v+" D"]
+  ];
+  const lead=cats.map(([t,h,f,fmt])=>{
+    const l=arr.map(o=>({o,v:f(o)})).filter(x=>x.v!=null&&x.v>0).sort((a,b)=>b.v-a.v||b.o.j-a.o.j||pName(a.o.id).localeCompare(pName(b.o.id))).slice(0,3);
+    return`<div class="card ld"><h3>${t}</h3><div class="hint">${h?esc(h):"&nbsp;"}</div>${l.length?`<ol>${l.map(x=>`<li><span>${esc(pName(x.o.id))}</span><b>${esc(fmt(x.v))}</b></li>`).join("")}</ol>`:'<div class="none">Ninguém ainda</div>'}</div>`}).join("");
+  const sc=m=>`${esc(fmtD(m.data))}: Laranja ${+m.placarA||0} × ${+m.placarB||0} Verde`;
+  const w=x=>(x/n*100).toFixed(1)+"%";
+  el.innerHTML=`<div class="card"><div class="duel">
+    <div class="l"><h3 class="tl">Laranja</h3><div class="big">${lv}</div><div class="cap">vitórias · ${pct(lv/n)}</div></div>
+    <div class="e"><div class="big">${em}</div><div class="cap">empates</div></div>
+    <div class="v"><h3 class="tv">Verde</h3><div class="big">${vv}</div><div class="cap">vitórias · ${pct(vv/n)}</div></div></div>
+    <div class="split"><i style="width:${w(lv)};background:#e2701f"></i><i style="width:${w(em)};background:var(--mut)"></i><i style="width:${w(vv)};background:var(--g1)"></i></div>
+    <div class="mini"><span>${n} partidas</span><span>Gols: Laranja ${gl} × ${gv} Verde</span><span>Derrotas: Laranja ${vv} · Verde ${lv}</span></div></div>
+  <h3 class="stitle">Líderes</h3><div class="leaders">${lead}</div>
+  <h3 class="stitle">Recordes</h3><div class="recs">
+    <div class="card rec"><div class="num">${((gl+gv)/n).toFixed(1).replace(".",",")}</div><p>gols por partida, em média</p></div>
+    ${big?`<div class="card rec"><div class="num">${big.df} gols</div><p>maior diferença: ${sc(big.m)}</p></div>`:""}
+    ${most?`<div class="card rec"><div class="num">${most.t} gols</div><p>jogo mais movimentado: ${sc(most.m)}</p></div>`:""}
+    ${best?`<div class="card rec"><div class="num">${best.pts} pts</div><p>maior pontuação numa partida: ${esc(pName(best.id))}, ${esc(fmtD(best.m.data))}</p></div>`:""}
+  </div>`;
+}
+
+function route(){const v=(location.hash||"#ranking").slice(1),ok=["ranking","partidas","estatisticas","jogadores"].includes(v)?v:"ranking";
+  for(const s of document.querySelectorAll(".view"))s.classList.toggle("on",s.id==="v-"+ok);
+  for(const a of $("nav").querySelectorAll("a"))a.classList.toggle("on",a.getAttribute("href")==="#"+ok)}
+addEventListener("hashchange",route);route();
+$("upd").textContent=`Atualizado em ${DATA.atualizado}`;
+renderRank();renderMatches();renderPlayers();renderStats();
+}
+</script>
+</body>
+</html>
