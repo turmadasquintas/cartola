@@ -388,8 +388,7 @@ function renderStats(){
     ["Defensor artilheiro","Gols de goleiros, zagueiros, laterais e volantes",o=>defs.includes(pos(o.id))?o.g:null,v=>v+" gols"],
     ["Mais cartões amarelos","",o=>o.ca||null,v=>v],
     ["Mais cartões vermelhos","",o=>o.cv||null,v=>v],
-    ["Mais gols contra","",o=>o.gc||null,v=>v],
-    ["Mais derrotas","Jogos perdidos",o=>o.d,v=>v+" D"]
+    ["Mais gols contra","",o=>o.gc||null,v=>v]
   ];
   const lead=cats.map(([t,h,f,fmt,asc])=>{
     const l=arr.map(o=>({o,v:f(o)})).filter(x=>x.v!=null&&(asc||x.v>0)).sort((a,b)=>(asc?a.v-b.v:b.v-a.v)||b.o.j-a.o.j||pName(a.o.id).localeCompare(pName(b.o.id))).slice(0,3);
